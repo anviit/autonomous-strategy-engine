@@ -105,11 +105,14 @@ Simulation throughput: **~550 rollouts/second** on a single CPU core (laptop CPU
 
 | Policy | E[Position] | Win% | E[Points] |
 |---|---|---|---|
-| **PPO agent** (deterministic) | 2.84 | 59.0% | 18.5 |
+| **PPO agent** (shipped model) | 2.84 | 59.0% | 18.5 |
+| PPO retrained, seed 42 | 2.81 | 60.7% | 18.6 |
+| PPO retrained, seed 1 | 2.74 | 62.3% | 18.9 |
+| PPO retrained, seed 2 | 2.90 | 59.0% | 18.4 |
 | Never pit | 2.91 | 58.0% | 18.2 |
 | Best scripted: pit soft at lap 16 | 2.33 | 71.3% | 20.4 |
 
-Honest reading: the PPO agent finishes P1 in 59% of seeds and P6 in 33% (the outcome is bimodal, driven by safety-car draws), and it performs **on par with a policy that never pits** and **below a one-line scripted strategy**. It has not (yet) learned a strategy that beats a simple rule-based baseline in this environment.
+Honest reading: retraining the same recipe (500k steps, 4 envs) with three different seeds gives the same outcome, so this is a property of the reward/environment setup, not of one training run. The agent finishes P1 in ~60% of seeds and P6 in ~33% (the outcome is bimodal), performing **on par with a policy that never pits** and **below a one-line scripted strategy**. It has not (yet) learned a strategy that beats a simple rule-based baseline in this environment; the reward function is the first thing to revisit.
 
 `experiments/run_inference.py` plays a **single** episode (seed 42), which happens to finish P1 with 25 points. That is one draw from the distribution above, not an expectation, and it should not be compared against the Monte Carlo tables in this README (those are Monza/Silverstone `RaceEngine` runs with different tyre parameters).
 

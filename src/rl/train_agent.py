@@ -59,6 +59,13 @@ def train_ppo_agent(
 
     vec_env = make_vec_env(make_env, n_envs=n_envs, seed=seed)
 
+    # TensorBoard logging is optional: SB3 raises if tensorboard isn't installed.
+    try:
+        import tensorboard  # noqa: F401
+        tb_log = "./logs/ppo_f1/"
+    except ImportError:
+        tb_log = None
+
     model = PPO(
         "MlpPolicy",
         vec_env,
@@ -71,7 +78,7 @@ def train_ppo_agent(
         clip_range=0.2,
         verbose=1,
         seed=seed,
-        tensorboard_log="./logs/ppo_f1/",
+        tensorboard_log=tb_log,
     )
 
     model.learn(total_timesteps=total_timesteps, progress_bar=True)
