@@ -91,19 +91,27 @@ Raw Sensor Data / Telemetry
 | 1-stop M→H | 17.2% | 100.0% | 1.83 | 19.2 |
 | 2-stop S→M→H | 0.0% | 100.0% | 3.00 | 15.0 |
 
-Simulation throughput: **870 rollouts/second** on a single CPU core.
+Simulation throughput: **~550 rollouts/second** on a single CPU core (laptop CPU under WSL2; 8,000 simulations in ~15 s — absolute speed depends on the machine).
 
 **PPO agent — Silverstone, 500k training steps:**
 
 | Metric | Value |
 |---|---|
-| Final ep_rew_mean | 0.558 |
+| Final ep_rew_mean (training) | 0.558 |
 | Explained variance | 0.809 |
 | Training throughput | ~700 it/s |
-| Learned pit window | Lap 35–40 (tyre wear 0.60–0.65) |
-| Learned strategy | Long opening stint → single pit on cliff approach → P1 finish |
-| Baseline (rule-based 1-stop M→H) | E[Position] 3.09, E[Points] 15.8 |
-| **PPO agent** | **E[Position] 1.00, E[Points] 25.0 — +58% points vs baseline** |
+
+**Evaluation over 300 seeds** (`python -m experiments.evaluate_ppo`; same environment and tyre parameters for every row):
+
+| Policy | E[Position] | Win% | E[Points] |
+|---|---|---|---|
+| **PPO agent** (deterministic) | 2.84 | 59.0% | 18.5 |
+| Never pit | 2.91 | 58.0% | 18.2 |
+| Best scripted: pit soft at lap 16 | 2.33 | 71.3% | 20.4 |
+
+Honest reading: the PPO agent finishes P1 in 59% of seeds and P6 in 33% (the outcome is bimodal, driven by safety-car draws), and it performs **on par with a policy that never pits** and **below a one-line scripted strategy**. It has not (yet) learned a strategy that beats a simple rule-based baseline in this environment.
+
+`experiments/run_inference.py` plays a **single** episode (seed 42), which happens to finish P1 with 25 points. That is one draw from the distribution above, not an expectation, and it should not be compared against the Monte Carlo tables in this README (those are Monza/Silverstone `RaceEngine` runs with different tyre parameters).
 
 ---
 
